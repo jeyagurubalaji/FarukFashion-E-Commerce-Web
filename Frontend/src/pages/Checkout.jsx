@@ -7,7 +7,7 @@ import { toast } from 'react-toastify';
 
 const API_BASE = (
   import.meta.env.VITE_API_URL ||
-  'http://localhost:8080/api'
+  'https://farukfashion01-express.vercel.app/api'
 ).replace(/\/$/, '');
 
 export default function Checkout() {

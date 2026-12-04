@@ -2,7 +2,7 @@ import axios from 'axios';
 
 const api = axios.create({
   // Use Vite env variable or fallback to the live Render backend
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080/api',
+  baseURL: import.meta.env.VITE_API_URL || 'https://farukfashion01-express.vercel.app/api',
   headers: { 'Content-Type': 'application/json' }
 });
 

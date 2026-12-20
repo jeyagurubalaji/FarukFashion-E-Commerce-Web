@@ -1,32 +1,35 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
+import { productAPI } from '../services/api';
 import logoImg from '../assets/logo.png';
 import './Navbar.css';
 import { FiShoppingBag, FiUser, FiMenu, FiX, FiSearch, FiLogOut, FiSun, FiMoon } from 'react-icons/fi';
 import { useTheme } from '../context/ThemeContext';
 
-const categories = [
-  { label: 'Handbags', value: 'HANDBAGS' },
-  { label: 'Trolley Bags', value: 'TROLLEY_BAGS' },
-  { label: 'School Bags', value: 'SCHOOL_BAGS' },
-  { label: 'College Bags', value: 'COLLEGE_BAGS' },
-  { label: 'Kids Bags', value: 'KIDS_BAGS' },
-  { label: 'Office Bags', value: 'OFFICE_BAGS' },
-  { label: 'Purse', value: 'PURSE' },
-  { label: 'Travelling Kit', value: 'TRAVELLING_KIT' },
-  { label: 'Laptop Bags', value: 'LAPTOP_BAGS' },
-  { label: 'Other', value: 'OTHER' }
-];
-
 export default function Navbar() {
   const { user, logout, isAuthenticated } = useAuth();
   const { totalItems } = useCart();
+  const [categories, setCategories] = useState([]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [search, setSearch] = useState('');
   const navigate = useNavigate();
   const { isDark, toggleTheme } = useTheme();
+
+  useEffect(() => {
+    productAPI.categories()
+      .then((res) => {
+        const list = Array.isArray(res.data) ? res.data : [];
+        setCategories(
+          list.map((c) => ({
+            label: c.name || String(c).replace(/_/g, ' '),
+            value: c.slug || c,
+          }))
+        );
+      })
+      .catch(() => {});
+  }, []);
 
   const handleSearch = (e) => {
     e.preventDefault();

@@ -21,6 +21,12 @@ import {
   updateOffer,
   deleteOffer,
 } from '../controllers/offerController.js';
+import {
+  getAdminCategories,
+  createCategory,
+  updateCategory,
+  deleteCategory,
+} from '../controllers/categoryController.js';
 import { uploadMiddleware, handleFileUpload } from '../controllers/uploadController.js';
 import { protect, adminOnly } from '../middleware/authMiddleware.js';
 
@@ -38,6 +44,13 @@ router.post('/products', createProduct);
 router.put('/products/:id', updateProduct);
 router.delete('/products/:id', deleteProduct);
 router.post('/products/:id/delete', deleteProduct);
+
+// Admin Categories CRUD
+router.get('/categories', getAdminCategories);
+router.post('/categories', createCategory);
+router.put('/categories/:id', updateCategory);
+router.delete('/categories/:id', deleteCategory);
+router.post('/categories/:id/delete', deleteCategory);
 
 // Admin Offers CRUD
 router.get('/offers', getAdminOffers);

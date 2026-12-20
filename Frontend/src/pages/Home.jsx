@@ -12,7 +12,7 @@ const categoryCards = [
   { name: 'College Bags', path: 'COLLEGE_BAGS', emoji: '📚' },
   { name: 'Kids Bags', path: 'KIDS_BAGS', emoji: '🦄' },
   { name: 'Office Bags', path: 'OFFICE_BAGS', emoji: '💼' },
-  { name: 'Sling Bags', path: 'SLING_BAGS', emoji: '👛' },
+  { name: 'Purse', path: 'PURSE', emoji: '👛' },
   { name: 'Travelling Kit', path: 'TRAVELLING_KIT', emoji: '✈️' },
   { name: 'Laptop Bags', path: 'LAPTOP_BAGS', emoji: '💻' },
   { name: 'Other', path: 'OTHER', emoji: '🛍️' }
@@ -26,37 +26,36 @@ export default function Home() {
   const { isAuthenticated } = useAuth();
 
   useEffect(() => {
-      const load = async () => {
-        try {
-          const [feat, bans] = await Promise.all([
-            productAPI.featured({ size: 8 }),
-            offerAPI.banners().catch(() => ({ data: [] }))
-          ]);
+    const load = async () => {
+      try {
+        const [feat, bans] = await Promise.all([
+          productAPI.featured({ size: 8 }),
+          offerAPI.banners().catch(() => ({ data: [] }))
+        ]);
 
-          let list = feat.data?.content || feat.data || [];
+        let list = feat.data?.content || feat.data || [];
+        if (!Array.isArray(list)) list = [];
+
+        if (list.length === 0) {
+          const all = await productAPI.getAll({ size: 12, page: 0 });
+          list = all.data?.content || all.data || [];
           if (!Array.isArray(list)) list = [];
-
-
-          if (list.length === 0) {
-            const all = await productAPI.getAll({ size: 12, page: 0 });
-            list = all.data?.content || all.data || [];
-            if (!Array.isArray(list)) list = [];
-          }
-
-          setFeatured(list);
-          setBanners(bans.data || []);
-
-          if (isAuthenticated) {
-            const rec = await productAPI.recommendations().catch(() => ({ data: [] }));
-            setRecommended(rec.data || []);
-          }
-        } catch (e) {
-          console.error(e);
-        } finally {
-          setLoading(false);
         }
-      };
-      load();
+
+        setFeatured(list);
+        setBanners(bans.data || []);
+
+        if (isAuthenticated) {
+          const rec = await productAPI.recommendations().catch(() => ({ data: [] }));
+          setRecommended(rec.data || []);
+        }
+      } catch (e) {
+        console.error(e);
+      } finally {
+        setLoading(false);
+      }
+    };
+    load();
   }, [isAuthenticated]);
 
   return (

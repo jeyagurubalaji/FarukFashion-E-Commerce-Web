@@ -7,7 +7,7 @@ import { ensureDefaultAdmin } from './services/seedService.js';
 import authRoutes from './routes/authRoutes.js';
 import oauthRoutes from './routes/oauthRoutes.js';
 import productRoutes from './routes/productRoutes.js';
-import { getCategories } from './controllers/productController.js';
+import { getPublicCategories } from './controllers/categoryController.js';
 import offerRoutes from './routes/offerRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
@@ -58,7 +58,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/oauth2', oauthRoutes);
 app.use('/api/products', productRoutes);
-app.get('/api/categories', getCategories);
+app.get('/api/categories', getPublicCategories);
 app.use('/api/offers', offerRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/admin', adminRoutes);

@@ -145,7 +145,7 @@ export async function getCategories(_req, res, next) {
       'COLLEGE_BAGS',
       'KIDS_BAGS',
       'OFFICE_BAGS',
-      'SLING_BAGS',
+      'PURSE',
       'TRAVELLING_KIT',
       'LAPTOP_BAGS',
       'OTHER',

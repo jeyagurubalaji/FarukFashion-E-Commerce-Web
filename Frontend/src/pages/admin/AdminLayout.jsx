@@ -1,7 +1,7 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import {
-  FiGrid, FiPackage, FiShoppingBag, FiUsers, FiLogOut, FiHome, FiMenu, FiX, FiTag
+  FiGrid, FiPackage, FiShoppingBag, FiUsers, FiLogOut, FiHome, FiMenu, FiX, FiTag, FiLayers
 } from 'react-icons/fi';
 import { useState } from 'react';
 import './Admin.css';
@@ -10,6 +10,7 @@ import logoImg from '../../assets/logo.png';
 const links = [
   { to: '/admin', end: true, icon: FiGrid, label: 'Dashboard' },
   { to: '/admin/products', icon: FiPackage, label: 'Products' },
+  { to: '/admin/categories', icon: FiLayers, label: 'Categories' },
   { to: '/admin/orders', icon: FiShoppingBag, label: 'Orders' },
   { to: '/admin/customers', icon: FiUsers, label: 'Customers' },
   { to: '/admin/offers', icon: FiTag, label: 'Offers' }

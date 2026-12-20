@@ -40,16 +40,16 @@ export default function Footer() {
       </div>
 
       <div className="footer-main">
-              <div className="container footer-grid">
-                <div className="footer-brand">
-                  <img src={logoImg} alt="Faruk Fashion" className="footer-logo-img" />
-                  <h3>FARUK FASHION</h3>
-                  <p>Style That Speaks</p>
-                  <p className="footer-desc">
-                    Premium Handbags, Trolley Bags, School Bags, College Bags, Kids Bags,
-                    Office Bags, Sling Bags & Travelling Kits.
-                  </p>
-      </div>
+        <div className="container footer-grid">
+          <div className="footer-brand">
+            <img src={logoImg} alt="Faruk Fashion" className="footer-logo-img" />
+            <h3>FARUK FASHION</h3>
+            <p>Style That Speaks</p>
+            <p className="footer-desc">
+              Premium Handbags, Trolley Bags, School Bags, College Bags, Kids Bags,
+              Office Bags, Purse & Travelling Kits.
+            </p>
+          </div>
 
           <div className="footer-links">
             <h4>Quick Links</h4>
@@ -57,40 +57,41 @@ export default function Footer() {
             <Link to="/products/category/HANDBAGS">Handbags</Link>
             <Link to="/products/category/TROLLEY_BAGS">Trolley Bags</Link>
             <Link to="/products/category/SCHOOL_BAGS">School Bags</Link>
+            <Link to="/products/category/PURSE">Purse</Link>
             <Link to="/about">About Us</Link>
             <Link to="/contact">Contact</Link>
           </div>
 
-                    <div className="footer-contact">
-                      <h4>Visit Us</h4>
-                      <p>
-                        <FiMapPin />{' '}
-                        <a
-                          href="https://www.google.com/maps/search/?api=1&query=35+Kamarajar+Street+Thenkarai+Periyakulam+625601"
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          35, Kamarajar Street, Thenkarai,
-                          <br />
-                          Periyakulam-625 601
-                        </a>
-                      </p>
-                      <p>
-                        <FiPhone /> <a href="tel:+919344282751">+91 9344282751</a>
-                      </p>
-                      <p>
-                        <FiMail />{' '}
-                        <a href="mailto:farukfashion1506@gmail.com">farukfashion1506@gmail.com</a>
-                      </p>
-                      <a
-                        href="https://wa.me/919344282751"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="btn btn-primary footer-wa"
-                      >
-                        Chat on WhatsApp
-                      </a>
-                    </div>
+          <div className="footer-contact">
+            <h4>Visit Us</h4>
+            <p>
+              <FiMapPin />{' '}
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=35+Kamarajar+Street+Thenkarai+Periyakulam+625601"
+                target="_blank"
+                rel="noreferrer"
+              >
+                35, Kamarajar Street, Thenkarai,
+                <br />
+                Periyakulam-625 601
+              </a>
+            </p>
+            <p>
+              <FiPhone /> <a href="tel:+919344282751">+91 9344282751</a>
+            </p>
+            <p>
+              <FiMail />{' '}
+              <a href="mailto:farukfashion1506@gmail.com">farukfashion1506@gmail.com</a>
+            </p>
+            <a
+              href="https://wa.me/919344282751"
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-primary footer-wa"
+            >
+              Chat on WhatsApp
+            </a>
+          </div>
         </div>
       </div>
 

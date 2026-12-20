@@ -5,9 +5,17 @@ import { FiPlus, FiEdit2, FiTrash2, FiUpload } from 'react-icons/fi';
 import { mediaUrl } from '../../utils/mediaUrl';
 import { uploadToCloudinary } from '../../utils/cloudinary';
 
-const CATEGORIES = [
-  'HANDBAGS', 'TROLLEY_BAGS', 'SCHOOL_BAGS', 'COLLEGE_BAGS',
-  'KIDS_BAGS', 'OFFICE_BAGS', 'PURSE', 'TRAVELLING_KIT', 'LAPTOP_BAGS', 'OTHER'
+const FALLBACK_CATEGORIES = [
+  { name: 'Handbags', slug: 'HANDBAGS' },
+  { name: 'Trolley Bags', slug: 'TROLLEY_BAGS' },
+  { name: 'School Bags', slug: 'SCHOOL_BAGS' },
+  { name: 'College Bags', slug: 'COLLEGE_BAGS' },
+  { name: 'Kids Bags', slug: 'KIDS_BAGS' },
+  { name: 'Office Bags', slug: 'OFFICE_BAGS' },
+  { name: 'Purse', slug: 'PURSE' },
+  { name: 'Travelling Kit', slug: 'TRAVELLING_KIT' },
+  { name: 'Laptop Bags', slug: 'LAPTOP_BAGS' },
+  { name: 'Other', slug: 'OTHER' }
 ];
 
 const emptyForm = {
@@ -33,6 +41,7 @@ const emptyForm = {
 
 export default function AdminProducts() {
   const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState(FALLBACK_CATEGORIES);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -41,6 +50,23 @@ export default function AdminProducts() {
   const [form, setForm] = useState(emptyForm);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  const loadCategories = () => {
+    adminAPI.categories()
+      .then((res) => {
+        const list = Array.isArray(res.data) ? res.data : [];
+        if (list.length > 0) {
+          setCategories(
+            list.map((c) =>
+              typeof c === 'string'
+                ? { name: c.replace(/_/g, ' '), slug: c }
+                : { name: c.name || String(c.slug || '').replace(/_/g, ' '), slug: c.slug || c.name }
+            )
+          );
+        }
+      })
+      .catch(() => {});
+  };
 
   const load = () => {
     setLoading(true);
@@ -53,11 +79,18 @@ export default function AdminProducts() {
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => { load(); }, [page]);
+  useEffect(() => {
+    loadCategories();
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [page]);
 
   const openCreate = () => {
     setEditing(null);
-    setForm(emptyForm);
+    const defaultCat = categories[0]?.slug || 'HANDBAGS';
+    setForm({ ...emptyForm, category: defaultCat });
     setShowModal(true);
   };
 
@@ -67,7 +100,7 @@ export default function AdminProducts() {
       name: p.name || '',
       description: p.description || '',
       shortDescription: p.shortDescription || '',
-      category: p.category || 'HANDBAGS',
+      category: p.category || categories[0]?.slug || 'HANDBAGS',
       price: p.price ?? '',
       discountPrice: p.discountPrice ?? '',
       discountPercent: p.discountPercent ?? '',
@@ -197,6 +230,10 @@ export default function AdminProducts() {
 
   const imgSrc = (url) => mediaUrl(url, 200);
 
+  const selectOptions = categories.some((c) => c.slug === form.category) || !form.category
+    ? categories
+    : [{ name: String(form.category).replace(/_/g, ' '), slug: form.category }, ...categories];
+
   return (
     <div>
       <div className="admin-toolbar">
@@ -308,8 +345,8 @@ export default function AdminProducts() {
                 <div className="form-group">
                   <label>Category *</label>
                   <select className="form-control" name="category" value={form.category} onChange={handleChange}>
-                    {CATEGORIES.map((c) => (
-                      <option key={c} value={c}>{c.replace(/_/g, ' ')}</option>
+                    {selectOptions.map((c) => (
+                      <option key={c.slug} value={c.slug}>{c.name}</option>
                     ))}
                   </select>
                 </div>

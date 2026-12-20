@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { adminAPI } from '../../services/api';
 import { toast } from 'react-toastify';
-import { FiPlus, FiEdit2, FiTrash2, FiUpload } from 'react-icons/fi';
+import { FiPlus, FiEdit2, FiTrash2, FiUpload, FiCamera, FiImage, FiX } from 'react-icons/fi';
 import { mediaUrl } from '../../utils/mediaUrl';
 import { uploadToCloudinary } from '../../utils/cloudinary';
 
@@ -51,6 +51,13 @@ export default function AdminProducts() {
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
 
+  // Camera modal state
+  const [showCameraModal, setShowCameraModal] = useState(false);
+  const [cameraError, setCameraError] = useState('');
+  const videoRef = useRef(null);
+  const streamRef = useRef(null);
+  const cameraFallbackInputRef = useRef(null);
+
   const loadCategories = () => {
     adminAPI.categories()
       .then((res) => {
@@ -87,6 +94,66 @@ export default function AdminProducts() {
     load();
   }, [page]);
 
+  const stopCameraStream = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+  };
+
+  useEffect(() => {
+    if (!showCameraModal) {
+      stopCameraStream();
+      return;
+    }
+
+    let cancelled = false;
+    setCameraError('');
+
+    const startCamera = async () => {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setCameraError('Live camera preview is not supported in this browser. Use the native camera picker below.');
+        return;
+      }
+
+      try {
+        let stream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' } },
+            audio: false
+          });
+        } catch {
+          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        }
+
+        if (cancelled) {
+          stream.getTracks().forEach((track) => track.stop());
+          return;
+        }
+
+        streamRef.current = stream;
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          await videoRef.current.play().catch(() => {});
+        }
+      } catch (err) {
+        console.warn('Camera access failed', err);
+        setCameraError('Unable to open camera directly. Check browser permissions or use the native camera picker below.');
+      }
+    };
+
+    startCamera();
+
+    return () => {
+      cancelled = true;
+      stopCameraStream();
+    };
+  }, [showCameraModal]);
+
   const openCreate = () => {
     setEditing(null);
     const defaultCat = categories[0]?.slug || 'HANDBAGS';
@@ -119,13 +186,18 @@ export default function AdminProducts() {
     setShowModal(true);
   };
 
+  const closeModal = () => {
+    setShowCameraModal(false);
+    setShowModal(false);
+  };
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     setForm((f) => ({ ...f, [name]: type === 'checkbox' ? checked : value }));
   };
 
-  const handleImageUpload = async (e) => {
-    const files = Array.from(e.target.files || []);
+  const uploadFiles = async (fileList) => {
+    const files = Array.from(fileList || []);
     if (!files.length) return;
     setUploading(true);
     try {
@@ -154,8 +226,36 @@ export default function AdminProducts() {
       toast.error('Image upload failed');
     } finally {
       setUploading(false);
-      e.target.value = '';
     }
+  };
+
+  const handleImageUpload = async (e) => {
+    await uploadFiles(e.target.files);
+    e.target.value = '';
+  };
+
+  const handleCapturePhoto = async () => {
+    const video = videoRef.current;
+    if (!video || !video.videoWidth || !video.videoHeight) {
+      toast.error('Camera is not ready yet');
+      return;
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9));
+    if (!blob) {
+      toast.error('Failed to capture photo');
+      return;
+    }
+
+    const file = new File([blob], `faruk-camera-${Date.now()}.jpg`, { type: 'image/jpeg' });
+    setShowCameraModal(false);
+    await uploadFiles([file]);
   };
 
   const removeImage = (url) => {
@@ -202,7 +302,7 @@ export default function AdminProducts() {
         await adminAPI.createProduct(payload);
         toast.success('Product created');
       }
-      setShowModal(false);
+      closeModal();
       load();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Save failed');
@@ -329,7 +429,7 @@ export default function AdminProducts() {
       )}
 
       {showModal && (
-        <div className="admin-modal-backdrop" onClick={(e) => e.target === e.currentTarget && setShowModal(false)}>
+        <div className="admin-modal-backdrop" onClick={(e) => e.target === e.currentTarget && closeModal()}>
           <div className="admin-modal">
             <h2>{editing ? 'Edit Product' : 'Add Product'}</h2>
             <form onSubmit={handleSubmit}>
@@ -413,9 +513,9 @@ export default function AdminProducts() {
 
               <div className="form-group">
                 <label>Product Image</label>
-                <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
                   <label className="btn btn-outline" style={{ cursor: 'pointer', margin: 0 }}>
-                    <FiUpload /> {uploading ? 'Uploading...' : 'Upload Image'}
+                    <FiImage /> {uploading ? 'Uploading...' : 'Gallery'}
                     <input
                       type="file"
                       accept="image/*"
@@ -425,6 +525,27 @@ export default function AdminProducts() {
                       disabled={uploading}
                     />
                   </label>
+
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    style={{ margin: 0 }}
+                    disabled={uploading}
+                    onClick={() => setShowCameraModal(true)}
+                  >
+                    <FiCamera /> Camera
+                  </button>
+
+                  <input
+                    ref={cameraFallbackInputRef}
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={handleImageUpload}
+                    hidden
+                    disabled={uploading}
+                  />
+
                   <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>or paste URL below</span>
                 </div>
                 <input
@@ -466,7 +587,7 @@ export default function AdminProducts() {
                   </div>
                 )}
                 <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 6 }}>
-                  Select multiple files when uploading. Click a thumbnail to set main image.
+                  Pick multiple images from Gallery or snap a live photo with Camera. Click a thumbnail to set main image.
                 </p>
               </div>
 
@@ -480,12 +601,72 @@ export default function AdminProducts() {
               </div>
 
               <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
-                <button type="button" className="btn btn-outline" onClick={() => setShowModal(false)}>Cancel</button>
+                <button type="button" className="btn btn-outline" onClick={closeModal}>Cancel</button>
                 <button type="submit" className="btn btn-primary" disabled={saving}>
                   {saving ? 'Saving...' : editing ? 'Update Product' : 'Create Product'}
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {showCameraModal && (
+        <div
+          className="admin-modal-backdrop"
+          style={{ zIndex: 1200 }}
+          onClick={(e) => e.target === e.currentTarget && setShowCameraModal(false)}
+        >
+          <div className="admin-modal" style={{ maxWidth: 480 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+              <h2 style={{ margin: 0 }}>Take Camera Photo</h2>
+              <button type="button" className="btn btn-ghost" onClick={() => setShowCameraModal(false)}>
+                <FiX size={20} />
+              </button>
+            </div>
+
+            {cameraError ? (
+              <div style={{ marginBottom: '1rem' }}>
+                <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '0.75rem' }}>
+                  {cameraError}
+                </p>
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  onClick={() => cameraFallbackInputRef.current?.click()}
+                >
+                  <FiUpload /> Open Device Camera Picker
+                </button>
+              </div>
+            ) : (
+              <div style={{ marginBottom: '1rem' }}>
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  style={{
+                    width: '100%',
+                    maxHeight: 340,
+                    objectFit: 'cover',
+                    borderRadius: 8,
+                    background: '#000',
+                    border: '1px solid var(--border)'
+                  }}
+                />
+              </div>
+            )}
+
+            <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
+              <button type="button" className="btn btn-outline" onClick={() => setShowCameraModal(false)}>
+                Cancel
+              </button>
+              {!cameraError && (
+                <button type="button" className="btn btn-primary" onClick={handleCapturePhoto}>
+                  <FiCamera /> Capture & Upload
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}
